@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { CalendarLayoutAdapter } from "./CalendarLayoutAdapter";
-import type { Result, CalendarConfig } from "./type";
+import type { Result } from "./type";
 import type ICAL from "ical.js";
 
 // Helper to create a mock ICAL.Time
@@ -43,17 +43,6 @@ const createMockEvent = (
 describe("CalendarLayoutAdapter", () => {
   describe("assignToSlots", () => {
     test("should assign events based on time and calculate grid position", () => {
-      // Create a simple config (no longer used for positioning, but kept for API compatibility)
-      const config: CalendarConfig = {
-        0: { slots: [] },
-        1: { slots: [] },
-        2: { slots: [] },
-        3: { slots: [] },
-        4: { slots: [] },
-        5: { slots: [] },
-        6: { slots: [] },
-      };
-
       // Create mock result with an event on Monday morning
       const mockResult: Result = {
         events: [
@@ -70,7 +59,7 @@ describe("CalendarLayoutAdapter", () => {
       };
 
       const adapter = CalendarLayoutAdapter.from(mockResult);
-      const assignment = adapter.assignToSlots(config);
+      const assignment = adapter.assignToSlots();
 
       // Should have one cell
       expect(assignment).toHaveLength(1);
@@ -91,16 +80,6 @@ describe("CalendarLayoutAdapter", () => {
     });
 
     test("should calculate rowSpan based on event duration", () => {
-      const config: CalendarConfig = {
-        0: { slots: [] },
-        1: { slots: [] },
-        2: { slots: [] },
-        3: { slots: [] },
-        4: { slots: [] },
-        5: { slots: [] },
-        6: { slots: [] },
-      };
-
       // Event that spans 5 hours
       const mockResult: Result = {
         events: [
@@ -117,7 +96,7 @@ describe("CalendarLayoutAdapter", () => {
       };
 
       const adapter = CalendarLayoutAdapter.from(mockResult);
-      const assignment = adapter.assignToSlots(config);
+      const assignment = adapter.assignToSlots();
 
       expect(assignment).toHaveLength(1);
       const cell = assignment[0]!;
@@ -127,16 +106,6 @@ describe("CalendarLayoutAdapter", () => {
     });
 
     test("should create separate cells for events at different times", () => {
-      const config: CalendarConfig = {
-        0: { slots: [] },
-        1: { slots: [] },
-        2: { slots: [] },
-        3: { slots: [] },
-        4: { slots: [] },
-        5: { slots: [] },
-        6: { slots: [] },
-      };
-
       const mockResult: Result = {
         events: [
           createMockEvent(
@@ -160,7 +129,7 @@ describe("CalendarLayoutAdapter", () => {
       };
 
       const adapter = CalendarLayoutAdapter.from(mockResult);
-      const assignment = adapter.assignToSlots(config);
+      const assignment = adapter.assignToSlots();
 
       // Should have 2 cells (different start times)
       expect(assignment).toHaveLength(2);
@@ -171,32 +140,6 @@ describe("CalendarLayoutAdapter", () => {
     });
 
     test("should handle events on different days", () => {
-      const config: CalendarConfig = {
-        0: {
-          slots: [
-            {
-              from: "00:00",
-              to: "23:59",
-              children: [],
-            },
-          ],
-        },
-        1: {
-          slots: [
-            {
-              from: "00:00",
-              to: "23:59",
-              children: [],
-            },
-          ],
-        },
-        2: { slots: [] },
-        3: { slots: [] },
-        4: { slots: [] },
-        5: { slots: [] },
-        6: { slots: [] },
-      };
-
       const mockResult: Result = {
         events: [
           createMockEvent(
@@ -220,7 +163,7 @@ describe("CalendarLayoutAdapter", () => {
       };
 
       const adapter = CalendarLayoutAdapter.from(mockResult);
-      const assignment = adapter.assignToSlots(config);
+      const assignment = adapter.assignToSlots();
 
       // Should have assignments for both Sunday and Monday
       expect(assignment).toHaveLength(2);
@@ -241,30 +184,6 @@ describe("CalendarLayoutAdapter", () => {
     });
 
     test("should handle recurring occurrences", () => {
-      const config: CalendarConfig = {
-        0: { slots: [] },
-        1: {
-          slots: [
-            {
-              from: "00:00",
-              to: "23:59",
-              children: [
-                {
-                  from: "09:00",
-                  to: "13:00",
-                  children: [],
-                },
-              ],
-            },
-          ],
-        },
-        2: { slots: [] },
-        3: { slots: [] },
-        4: { slots: [] },
-        5: { slots: [] },
-        6: { slots: [] },
-      };
-
       const mockResult: Result = {
         events: [],
         occurrences: [
@@ -285,7 +204,7 @@ describe("CalendarLayoutAdapter", () => {
       };
 
       const adapter = CalendarLayoutAdapter.from(mockResult);
-      const assignment = adapter.assignToSlots(config);
+      const assignment = adapter.assignToSlots();
 
       expect(assignment).toHaveLength(1);
       const cell = assignment[0]!;

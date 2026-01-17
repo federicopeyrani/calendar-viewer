@@ -34,12 +34,9 @@ Example:
 }
 
 const toCamelCase = (str: string): string =>
-  str.replace(/-([a-z])/g, (g) =>
-    // @ts-ignore
-    g[1].toUpperCase(),
-  );
+  str.replace(/-([a-z])/g, (g) => g[1]!.toUpperCase());
 
-const parseValue = (value: string): any => {
+const parseValue = (value: string): string | number | boolean | string[] => {
   if (value === "true") return true;
   if (value === "false") return false;
 
@@ -51,7 +48,7 @@ const parseValue = (value: string): any => {
   return value;
 };
 
-function parseArgs(): Partial<Bun.BuildConfig> {
+const parseArgs = (): Partial<Bun.BuildConfig> => {
   const config: Partial<Bun.BuildConfig> = {};
   const args = process.argv.slice(2);
 
@@ -62,8 +59,7 @@ function parseArgs(): Partial<Bun.BuildConfig> {
 
     if (arg.startsWith("--no-")) {
       const key = toCamelCase(arg.slice(5));
-      // @ts-ignore
-      config[key] = false;
+      (config as Record<string, unknown>)[key] = false;
       continue;
     }
 
@@ -72,8 +68,7 @@ function parseArgs(): Partial<Bun.BuildConfig> {
       (i === args.length - 1 || args[i + 1]?.startsWith("--"))
     ) {
       const key = toCamelCase(arg.slice(2));
-      // @ts-ignore
-      config[key] = true;
+      (config as Record<string, unknown>)[key] = true;
       continue;
     }
 
@@ -91,18 +86,16 @@ function parseArgs(): Partial<Bun.BuildConfig> {
 
     if (key.includes(".")) {
       const [parentKey, childKey] = key.split(".");
-      // @ts-ignore
-      config[parentKey] = config[parentKey] || {};
-      // @ts-ignore
-      config[parentKey][childKey] = parseValue(value);
+      const configRecord = config as Record<string, Record<string, unknown>>;
+      configRecord[parentKey!] = configRecord[parentKey!] || {};
+      configRecord[parentKey!]![childKey!] = parseValue(value);
     } else {
-      // @ts-ignore
-      config[key] = parseValue(value);
+      (config as Record<string, unknown>)[key] = parseValue(value);
     }
   }
 
   return config;
-}
+};
 
 const formatFileSize = (bytes: number): string => {
   const units = ["B", "KB", "MB", "GB"];

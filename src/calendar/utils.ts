@@ -9,12 +9,6 @@ export const MINUTES_PER_QUARTER_HOUR = 15;
 export const QUARTERS_PER_DAY = 24 * 4;
 
 /**
- * Get the total number of rows in the calendar grid.
- * Each row represents a quarter hour (15 minutes).
- */
-export const getCalendarRows = (): number => QUARTERS_PER_DAY;
-
-/**
  * Convert a time string (HH:MM) to the grid row index (1-based).
  * @param time Time in HH:MM format
  * @returns Grid row number (1-based)
@@ -31,9 +25,8 @@ export const timeToGridRow = (time: string): number => {
  * @param durationMinutes Duration in minutes
  * @returns Number of rows to span
  */
-export const durationToRowSpan = (durationMinutes: number): number => {
-  return Math.ceil(durationMinutes / MINUTES_PER_QUARTER_HOUR);
-};
+export const durationToRowSpan = (durationMinutes: number): number =>
+  Math.ceil(durationMinutes / MINUTES_PER_QUARTER_HOUR);
 
 /**
  * Calculate the duration in minutes between two times.

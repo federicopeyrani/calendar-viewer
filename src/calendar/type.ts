@@ -3,10 +3,6 @@ import type { EventInfo } from "@/calendar/CalendarLayoutAdapter.ts";
 
 export type Result = ReturnType<IcalExpander["all"]>;
 
-export type CalendarConfig = {
-  [key in DayOfTheWeek]: DayOfTheWeekConfig;
-};
-
 export type CalendarEventsAssignment = CalendarGridCell[];
 
 export enum DayOfTheWeek {
@@ -37,20 +33,6 @@ export type CalendarGridCell = {
   };
   /** Events assigned to this cell */
   events: EventInfo[];
-};
-
-export type DayOfTheWeekConfig = {
-  slots: CalendarSlot[];
-};
-
-export type CalendarSlot = {
-  from: Time;
-  to: Time;
-  children: CalendarSlot[];
-};
-
-export type CalendarSlotWithLayout = CalendarSlot & {
-  rowSpan: number;
 };
 
 export type Time = `${number}${number}:${number}${number}`;

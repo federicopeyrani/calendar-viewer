@@ -1,6 +1,5 @@
 import type {
   Result,
-  CalendarConfig,
   CalendarEventsAssignment,
   Time,
   DayOfTheWeek,
@@ -71,29 +70,9 @@ export class CalendarLayoutAdapter {
       dates.forEach((dateStr) => addEventToDay(dateStr, eventInfo));
     };
 
-    const createEventInfo = (
-      uid: string,
-      summary: string,
-      startDate: ICAL.Time,
-      endDate: ICAL.Time,
-      location: string | undefined,
-      description: string | undefined,
-      color: string | undefined,
-      isOccurrence: boolean,
-    ): EventInfo => ({
-      uid,
-      summary,
-      startDate,
-      endDate,
-      location: location || undefined,
-      description: description || undefined,
-      color: color || undefined,
-      isOccurrence,
-    });
-
     // Process regular events
     result.events.forEach((event) => {
-      const eventInfo = createEventInfo(
+      const eventInfo = CalendarLayoutAdapter.createEventInfo(
         event.uid,
         event.summary,
         event.startDate,
@@ -108,7 +87,7 @@ export class CalendarLayoutAdapter {
 
     // Process recurring event occurrences
     result.occurrences.forEach(({ item, startDate, endDate }) => {
-      const eventInfo = createEventInfo(
+      const eventInfo = CalendarLayoutAdapter.createEventInfo(
         item.uid,
         item.summary,
         startDate,
@@ -140,14 +119,14 @@ export class CalendarLayoutAdapter {
    * - Rows: 15-minute intervals (quarter hours) throughout the day
    * - Columns: Individual dates in chronological order
    */
-  assignToSlots(_config: CalendarConfig): CalendarEventsAssignment {
+  assignToSlots(): CalendarEventsAssignment {
     const cells: CalendarGridCell[] = [];
 
     // Get all dates sorted
     const sortedDates = Array.from(this.days.keys()).sort();
 
     // For each date, create cells for events
-    sortedDates.forEach((dateStr, dateIndex) => {
+    sortedDates.forEach((dateStr) => {
       const date = CalendarLayoutAdapter.parseDate(dateStr);
       const dayOfWeek = date.getDay() as DayOfTheWeek;
       const dayEvents = this.days.get(dateStr)!;
@@ -297,12 +276,28 @@ export class CalendarLayoutAdapter {
 
     const daysDifference = this.getDaysDifference(this.firstDate, last) + 1;
 
-    console.log("getTotalDays:", {
-      first: this.firstDate,
-      last,
-      daysDifference,
-    });
-
     return Math.max(daysDifference, 7);
+  }
+
+  private static createEventInfo(
+    uid: string,
+    summary: string,
+    startDate: ICAL.Time,
+    endDate: ICAL.Time,
+    location: string | undefined,
+    description: string | undefined,
+    color: string | undefined,
+    isOccurrence: boolean,
+  ): EventInfo {
+    return {
+      uid,
+      summary,
+      startDate,
+      endDate,
+      location: location || undefined,
+      description: description || undefined,
+      color: color || undefined,
+      isOccurrence,
+    };
   }
 }

@@ -1,10 +1,9 @@
 import { CalendarLayout } from "@/calendar/CalendarLayout.tsx";
 import type { CalendarLayoutAdapter } from "@/calendar/CalendarLayoutAdapter.ts";
-import { defaultCalendarSlotConfig } from "@/calendar/config.ts";
 
 export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
   const columns = adapter.getTotalDays();
-  const cells = adapter.assignToSlots(defaultCalendarSlotConfig);
+  const cells = adapter.assignToSlots();
 
   return (
     <div className="overflow-hidden h-full">
