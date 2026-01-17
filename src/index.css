@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@layer base {
+    :root {
+        @apply text-[rgba(255,255,255,0.87)] bg-[#242424] font-sans;
+    }
+
+    body {
+        @apply min-h-screen relative m-0;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
