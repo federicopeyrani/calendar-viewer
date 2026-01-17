@@ -42,7 +42,7 @@ export interface EventInfo {
 
 export class CalendarLayoutAdapter {
   private static DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
-  private static WEIGHT_EMPTY = 0.125;
+  private static WEIGHT_EMPTY = 1 / 8;
   private static WEIGHT_FILLED = 1;
 
   private constructor(
@@ -206,7 +206,7 @@ export class CalendarLayoutAdapter {
         const quarterStartMinutes = i * 15;
         const quarterEndMinutes = quarterStartMinutes + 15;
 
-        const hasEvent = events.events.some((event) => {
+        const hasEvent = events.events.find((event) => {
           const eventStartJs = event.startDate.toJSDate();
           const eventEndJs = event.endDate.toJSDate();
 

@@ -1,4 +1,5 @@
 import { type PropsWithChildren, useMemo } from "react";
+import { weightsToGridTemplate } from "./weightsToGridTemplate";
 
 interface CalendarLayoutProps extends PropsWithChildren {
   columns: number;
@@ -17,30 +18,10 @@ const CalendarLayout = ({
   columns,
   weights,
 }: CalendarLayoutProps) => {
-  const condensedWeights = useMemo(() => {
-    let templateRowsString = "";
-    let sameWeightsStreak = 0;
-
-    weights.forEach((weight, index) => {
-      const currentWeight = weights[index - 1];
-
-      if (currentWeight === undefined) {
-        templateRowsString += "repeat(";
-        sameWeightsStreak = 1;
-      } else if (weight !== currentWeight) {
-        templateRowsString += `${sameWeightsStreak}, ${currentWeight}fr) repeat(`;
-        sameWeightsStreak = 1;
-      } else {
-        sameWeightsStreak += 1;
-      }
-    });
-
-    templateRowsString += `${sameWeightsStreak}, ${
-      weights[weights.length - 1]
-    }fr)`;
-
-    return templateRowsString;
-  }, [weights]);
+  const condensedWeights = useMemo(
+    () => weightsToGridTemplate(weights),
+    [weights],
+  );
 
   return (
     <div
