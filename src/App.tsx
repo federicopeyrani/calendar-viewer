@@ -1,26 +1,25 @@
 import "./index.css";
-import IcalExpander from "ical-expander";
 import { useEffect, useMemo, useState } from "react";
 import wretch from "wretch";
-import type { Result } from "@/calendar/type.ts";
+import type { Entry } from "@/entries/types.ts";
 import { Calendar } from "@/calendar/Calendar.tsx";
 import { CalendarLayoutAdapter } from "@/calendar/CalendarLayoutAdapter.ts";
+import { from as fromIcs } from "@/converters/ics.ts";
 
 export const App = () => {
-  const [icalData, setIcalData] = useState<Result>();
+  const [entries, setEntries] = useState<Entry[]>();
 
   const adapter = useMemo(() => {
-    if (!icalData) {
+    if (!entries) {
       return undefined;
     }
 
-    return CalendarLayoutAdapter.from(icalData);
-  }, [icalData]);
+    return CalendarLayoutAdapter.from(entries);
+  }, [entries]);
 
   useEffect(() => {
     (async () => {
       const res = await wretch().url("/calendar").get().text();
-      const ical = new IcalExpander({ ics: res, maxIterations: 1000 });
 
       const firstDayOfThisWeek = new Date();
       firstDayOfThisWeek.setDate(
@@ -32,7 +31,11 @@ export const App = () => {
       lastDayOfThisWeek.setDate(lastDayOfThisWeek.getDate() + 14);
       lastDayOfThisWeek.setHours(23, 59, 59, 999);
 
-      setIcalData(ical.between(firstDayOfThisWeek, lastDayOfThisWeek));
+      const calendarEvents = fromIcs(res, {
+        startDate: firstDayOfThisWeek,
+        endDate: lastDayOfThisWeek,
+      });
+      setEntries(calendarEvents);
     })();
   }, []);
 

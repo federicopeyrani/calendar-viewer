@@ -1,25 +1,10 @@
-import IcalExpander from "ical-expander";
-import type { EventInfo } from "@/calendar/CalendarLayoutAdapter.ts";
-
-export type Result = ReturnType<IcalExpander["all"]>;
+import type { BaseEntry } from "@/entries/BaseEntry.ts";
 
 export type CalendarEventsAssignment = CalendarGridCell[];
-
-export enum DayOfTheWeek {
-  Sunday = 0,
-  Monday = 1,
-  Tuesday = 2,
-  Wednesday = 3,
-  Thursday = 4,
-  Friday = 5,
-  Saturday = 6,
-}
 
 export type CalendarGridCell = {
   /** The actual date for this cell */
   date: Date;
-  /** Day of the week (0-6) */
-  dayOfWeek: DayOfTheWeek;
   /** Layout information for grid positioning */
   layout: {
     /** How many rows this cell spans (based on event duration) */
@@ -32,7 +17,7 @@ export type CalendarGridCell = {
     columnSpan: number;
   };
   /** Events assigned to this cell */
-  events: EventInfo[];
+  events: BaseEntry[];
 };
 
 export type Time = `${number}${number}:${number}${number}`;

@@ -1,42 +1,21 @@
 import type {
-  Result,
   CalendarEventsAssignment,
-  Time,
-  DayOfTheWeek,
   CalendarGridCell,
+  Time,
 } from "@/calendar/type.ts";
-import type ICAL from "ical.js";
+import type { Entry } from "@/entries/types.ts";
 import {
-  timeToGridRow,
   calculateDuration,
   durationToRowSpan,
   QUARTERS_PER_DAY,
+  timeToGridRow,
 } from "@/calendar/utils.ts";
 
 export interface DayEvents {
   /** The date in YYYY-MM-DD format (local timezone) */
   date: string;
   /** Events that occur on this day */
-  events: EventInfo[];
-}
-
-export interface EventInfo {
-  /** Event UID */
-  uid: string;
-  /** Event summary/title */
-  summary: string;
-  /** Start time */
-  startDate: ICAL.Time;
-  /** End time */
-  endDate: ICAL.Time;
-  /** Location if available */
-  location?: string;
-  /** Description if available */
-  description?: string;
-  /** Color if available */
-  color?: string;
-  /** Whether this is a recurring event occurrence */
-  isOccurrence: boolean;
+  events: Entry[];
 }
 
 export class CalendarLayoutAdapter {
@@ -49,10 +28,10 @@ export class CalendarLayoutAdapter {
     private readonly firstDate: Date,
   ) {}
 
-  static from(result: Result): CalendarLayoutAdapter {
+  static from(entries: Entry[]): CalendarLayoutAdapter {
     const dayMap = new Map<string, DayEvents>();
 
-    const addEventToDay = (dateStr: string, eventInfo: EventInfo): void => {
+    const addEventToDay = (dateStr: string, eventInfo: Entry): void => {
       if (!dayMap.has(dateStr)) {
         dayMap.set(dateStr, {
           date: dateStr,
@@ -62,42 +41,18 @@ export class CalendarLayoutAdapter {
       dayMap.get(dateStr)!.events.push(eventInfo);
     };
 
-    const addEventToDays = (eventInfo: EventInfo): void => {
-      const dates = CalendarLayoutAdapter.getDateRange(
-        eventInfo.startDate,
-        eventInfo.endDate,
-      );
-      dates.forEach((dateStr) => addEventToDay(dateStr, eventInfo));
-    };
+    // Process calendar events
+    entries.forEach((entry) => {
+      if (!entry.endDate) {
+        const dateStr = CalendarLayoutAdapter.formatDateString(entry.startDate);
+        addEventToDay(dateStr, entry);
+        return;
+      }
 
-    // Process regular events
-    result.events.forEach((event) => {
-      const eventInfo = CalendarLayoutAdapter.createEventInfo(
-        event.uid,
-        event.summary,
-        event.startDate,
-        event.endDate,
-        event.location,
-        event.description,
-        event.color,
-        false,
-      );
-      addEventToDays(eventInfo);
-    });
-
-    // Process recurring event occurrences
-    result.occurrences.forEach(({ item, startDate, endDate }) => {
-      const eventInfo = CalendarLayoutAdapter.createEventInfo(
-        item.uid,
-        item.summary,
-        startDate,
-        endDate,
-        item.location,
-        item.description,
-        item.color,
-        true,
-      );
-      addEventToDays(eventInfo);
+      CalendarLayoutAdapter.getDateRange(
+        entry.startDate,
+        entry.endDate,
+      ).forEach((dateStr) => addEventToDay(dateStr, entry));
     });
 
     const sortedDates = Array.from(dayMap.keys()).sort();
@@ -128,13 +83,12 @@ export class CalendarLayoutAdapter {
     // For each date, create cells for events
     sortedDates.forEach((dateStr) => {
       const date = CalendarLayoutAdapter.parseDate(dateStr);
-      const dayOfWeek = date.getDay() as DayOfTheWeek;
       const dayEvents = this.days.get(dateStr)!;
 
       const gridColumnStart = this.getDaysDifference(this.firstDate, date) + 1; // 1-based index
 
       // Group events that have the same start time
-      const timeEventMap = new Map<string, EventInfo[]>();
+      const timeEventMap = new Map<string, Entry[]>();
 
       dayEvents.events.forEach((event) => {
         const key = this.extractTime(event.startDate);
@@ -150,12 +104,15 @@ export class CalendarLayoutAdapter {
         // For now, each event gets its own cell
         events.forEach((event) => {
           const eventStart = this.extractTime(event.startDate);
-          const eventEnd = this.extractTime(event.endDate);
-          const duration = calculateDuration(eventStart, eventEnd);
+          const eventEnd = event.endDate
+            ? this.extractTime(event.endDate)
+            : undefined;
+          const duration = eventEnd
+            ? calculateDuration(eventStart, eventEnd)
+            : 1;
 
           cells.push({
             date,
-            dayOfWeek,
             layout: {
               rowSpan: durationToRowSpan(duration),
               gridRowStart: timeToGridRow(eventStart),
@@ -186,13 +143,11 @@ export class CalendarLayoutAdapter {
         const quarterEndMinutes = quarterStartMinutes + 15;
 
         const hasEvent = events.events.find((event) => {
-          const eventStartJs = event.startDate.toJSDate();
-          const eventEndJs = event.endDate.toJSDate();
-
           const eventStartMinutes =
-            eventStartJs.getHours() * 60 + eventStartJs.getMinutes();
+            event.startDate.getHours() * 60 + event.startDate.getMinutes();
           const eventEndMinutes =
-            eventEndJs.getHours() * 60 + eventEndJs.getMinutes();
+            (event.endDate?.getHours() ?? event.startDate.getHours()) * 60 +
+            (event.endDate?.getMinutes() ?? event.startDate.getMinutes());
 
           return (
             eventStartMinutes < quarterEndMinutes &&
@@ -221,16 +176,11 @@ export class CalendarLayoutAdapter {
   }
 
   /** Generate all date strings between start and end (inclusive) */
-  private static getDateRange(
-    startDate: ICAL.Time,
-    endDate: ICAL.Time,
-  ): string[] {
-    const startJsDate = startDate.toJSDate();
-    const endJsDate = endDate.toJSDate();
+  private static getDateRange(startDate: Date, endDate: Date): string[] {
     const dates: string[] = [];
 
-    const current = new Date(startJsDate);
-    while (current <= endJsDate) {
+    const current = new Date(startDate);
+    while (current <= endDate) {
       dates.push(CalendarLayoutAdapter.formatDateString(current));
       current.setDate(current.getDate() + 1);
     }
@@ -252,11 +202,10 @@ export class CalendarLayoutAdapter {
     return Math.floor(timeDiff / CalendarLayoutAdapter.DAY_MILLISECONDS);
   }
 
-  /** Extract time from ICAL.Time in HH:MM format */
-  private extractTime(icalTime: ICAL.Time): Time {
-    const jsDate = icalTime.toJSDate();
-    const hours = String(jsDate.getHours()).padStart(2, "0");
-    const minutes = String(jsDate.getMinutes()).padStart(2, "0");
+  /** Extract time from Date in HH:MM format */
+  private extractTime(date: Date): Time {
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
     return `${hours}:${minutes}` as Time;
   }
 
@@ -277,27 +226,5 @@ export class CalendarLayoutAdapter {
     const daysDifference = this.getDaysDifference(this.firstDate, last) + 1;
 
     return Math.max(daysDifference, 7);
-  }
-
-  private static createEventInfo(
-    uid: string,
-    summary: string,
-    startDate: ICAL.Time,
-    endDate: ICAL.Time,
-    location: string | undefined,
-    description: string | undefined,
-    color: string | undefined,
-    isOccurrence: boolean,
-  ): EventInfo {
-    return {
-      uid,
-      summary,
-      startDate,
-      endDate,
-      location: location || undefined,
-      description: description || undefined,
-      color: color || undefined,
-      isOccurrence,
-    };
   }
 }

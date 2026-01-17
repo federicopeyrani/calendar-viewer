@@ -19,15 +19,15 @@ export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
           >
             {/* Render events in this cell */}
             {cell.events.map((event) => (
-              <div key={event.uid} className="wrap-anywhere">
-                <h3 className="mb-1">{event.summary}</h3>
+              <div key={event.id} className="wrap-anywhere">
+                <h3 className="mb-1">{event.title}</h3>
                 <p className="text-sm">
-                  {event.startDate.toJSDate().toLocaleTimeString([], {
+                  {event.startDate.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}{" "}
                   -{" "}
-                  {event.endDate.toJSDate().toLocaleTimeString([], {
+                  {event.endDate?.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
