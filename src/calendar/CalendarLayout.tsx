@@ -30,7 +30,7 @@ const CalendarLayout = ({
       className="relative snap-x snap-proximity overflow-x-auto h-full grid grid-flow-col"
       style={{
         gridTemplateRows: `repeat(${HEADER_ROWS}, auto) ${condensedWeights}`,
-        gridTemplateColumns: `repeat(${columns}, minmax(max(calc(100vw/7),8rem),auto))`,
+        gridTemplateColumns: `repeat(${columns}, minmax(max(calc(100%/7),8rem),auto))`,
       }}
     >
       {children}
