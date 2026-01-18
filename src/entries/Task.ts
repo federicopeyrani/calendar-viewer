@@ -5,6 +5,7 @@ export class Task extends BaseEntry {
     public override readonly id: string,
     public override readonly title: string,
     public override readonly startDate: Date,
+    public readonly deadlineDate?: Date,
   ) {
     super(id, title, startDate);
   }
