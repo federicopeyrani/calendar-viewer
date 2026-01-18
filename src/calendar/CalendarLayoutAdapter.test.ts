@@ -62,7 +62,7 @@ describe("CalendarLayoutAdapter", () => {
       ];
 
       const adapter = CalendarLayoutAdapter.from(mockEntries);
-      const assignment = adapter.assignToSlots();
+      const assignment = adapter.getCells();
 
       // Should have one cell
       expect(assignment).toHaveLength(1);
@@ -96,7 +96,7 @@ describe("CalendarLayoutAdapter", () => {
       ];
 
       const adapter = CalendarLayoutAdapter.from(mockEntries);
-      const assignment = adapter.assignToSlots();
+      const assignment = adapter.getCells();
 
       expect(assignment).toHaveLength(1);
       const cell = assignment[0]!;
@@ -126,7 +126,7 @@ describe("CalendarLayoutAdapter", () => {
       ];
 
       const adapter = CalendarLayoutAdapter.from(mockEntries);
-      const assignment = adapter.assignToSlots();
+      const assignment = adapter.getCells();
 
       // Should have 2 cells (different start times)
       expect(assignment).toHaveLength(2);
@@ -157,7 +157,7 @@ describe("CalendarLayoutAdapter", () => {
       ];
 
       const adapter = CalendarLayoutAdapter.from(mockEntries);
-      const assignment = adapter.assignToSlots();
+      const assignment = adapter.getCells();
 
       // Should have assignments for both Sunday and Monday
       expect(assignment).toHaveLength(2);
@@ -191,7 +191,7 @@ describe("CalendarLayoutAdapter", () => {
       ];
 
       const adapter = CalendarLayoutAdapter.from(mockEntries);
-      const assignment = adapter.assignToSlots();
+      const assignment = adapter.getCells();
 
       expect(assignment).toHaveLength(1);
       const cell = assignment[0]!;

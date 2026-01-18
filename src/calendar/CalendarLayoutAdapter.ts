@@ -1,6 +1,6 @@
 import type {
-  CalendarEventsAssignment,
   CalendarGridCell,
+  CalendarHeaderCell,
   Time,
 } from "@/calendar/type.ts";
 import type { Entry } from "@/entries/types.ts";
@@ -67,6 +67,26 @@ export class CalendarLayoutAdapter {
     return new CalendarLayoutAdapter(dayMap, firstDate);
   }
 
+  getHeaders(): CalendarHeaderCell[] {
+    const lastDateStr = Array.from(this.days.keys()).sort().pop();
+
+    if (!lastDateStr) {
+      return [];
+    }
+
+    const lastDate = CalendarLayoutAdapter.parseDate(lastDateStr);
+
+    return Array.from({
+      length: this.getDaysDifference(this.firstDate, lastDate) + 1,
+    }).map((_, index) => ({
+      date: new Date(
+        this.firstDate.getTime() +
+          index * CalendarLayoutAdapter.DAY_MILLISECONDS,
+      ),
+      gridColumnStart: index + 1,
+    }));
+  }
+
   /**
    * Assign events to grid cells based on their times and dates.
    * Returns a flat array of grid cells where each cell represents events at a specific time on a specific date.
@@ -74,7 +94,7 @@ export class CalendarLayoutAdapter {
    * - Rows: 15-minute intervals (quarter hours) throughout the day
    * - Columns: Individual dates in chronological order
    */
-  assignToSlots(): CalendarEventsAssignment {
+  getCells(): CalendarGridCell[] {
     const cells: CalendarGridCell[] = [];
 
     // Get all dates sorted
@@ -114,8 +134,10 @@ export class CalendarLayoutAdapter {
           cells.push({
             date,
             layout: {
-              rowSpan: durationToRowSpan(duration),
-              gridRowStart: timeToGridRow(eventStart),
+              gridRowStart: event.isDayEvent() ? 1 : timeToGridRow(eventStart),
+              rowSpan: event.isAllDayEvent()
+                ? QUARTERS_PER_DAY
+                : durationToRowSpan(duration),
               gridColumnStart,
               columnSpan: 1, // Single column (single day)
             },
@@ -155,11 +177,21 @@ export class CalendarLayoutAdapter {
           );
         });
 
+        if (!hasEvent) {
+          continue;
+        }
+
+        const eventDuration = hasEvent.endDate
+          ? calculateDuration(
+              this.extractTime(hasEvent.startDate),
+              this.extractTime(hasEvent.endDate),
+            )
+          : 1;
+
         weights[i]! = Math.max(
           weights[i] ?? CalendarLayoutAdapter.WEIGHT_EMPTY,
-          hasEvent
-            ? CalendarLayoutAdapter.WEIGHT_FILLED
-            : CalendarLayoutAdapter.WEIGHT_EMPTY,
+          (QUARTERS_PER_DAY / eventDuration) *
+            CalendarLayoutAdapter.WEIGHT_FILLED,
         );
       }
     });
@@ -180,7 +212,7 @@ export class CalendarLayoutAdapter {
     const dates: string[] = [];
 
     const current = new Date(startDate);
-    while (current <= endDate) {
+    while (current < endDate) {
       dates.push(CalendarLayoutAdapter.formatDateString(current));
       current.setDate(current.getDate() + 1);
     }

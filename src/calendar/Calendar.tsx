@@ -1,14 +1,30 @@
 import { CalendarLayout } from "@/calendar/CalendarLayout.tsx";
 import type { CalendarLayoutAdapter } from "@/calendar/CalendarLayoutAdapter.ts";
+import { CalendarEntry } from "@/calendar/CalendarEntry.tsx";
 
 export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
   const columns = adapter.getTotalDays();
-  const cells = adapter.assignToSlots();
+  const headerCells = adapter.getHeaders();
+  const cells = adapter.getCells();
 
   return (
     <div className="overflow-hidden h-full">
       <CalendarLayout columns={columns} weights={adapter.getWeights()}>
-        {/* Render each grid cell */}
+        {headerCells.map((headerCell) => (
+          <CalendarLayout.DayHeader key={headerCell.date.toISOString()}>
+            <h2 className="text-xl font-bold text-stone-100">
+              {headerCell.date.toLocaleDateString(undefined, {
+                day: "numeric",
+              })}
+            </h2>
+            <h3 className="text-xs uppercase font-medium text-stone-400">
+              {headerCell.date.toLocaleDateString(undefined, {
+                weekday: "short",
+              })}
+            </h3>
+          </CalendarLayout.DayHeader>
+        ))}
+
         {cells.map((cell, index) => (
           <CalendarLayout.Cell
             key={`${cell.date.toISOString()}-${cell.layout.gridRowStart}-${index}`}
@@ -17,22 +33,8 @@ export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
             columnSpan={cell.layout.columnSpan}
             gridColumnStart={cell.layout.gridColumnStart}
           >
-            {/* Render events in this cell */}
             {cell.events.map((event) => (
-              <div key={event.id} className="wrap-anywhere">
-                <h3 className="mb-1">{event.title}</h3>
-                <p className="text-sm">
-                  {event.startDate.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  -{" "}
-                  {event.endDate?.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </div>
+              <CalendarEntry key={event.id} entry={event} />
             ))}
           </CalendarLayout.Cell>
         ))}

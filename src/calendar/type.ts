@@ -1,6 +1,11 @@
 import type { BaseEntry } from "@/entries/BaseEntry.ts";
 
-export type CalendarEventsAssignment = CalendarGridCell[];
+export type CalendarHeaderCell = {
+  /** The actual date for this header cell */
+  date: Date;
+  /** Grid column where this header cell starts (1-based, based on date) */
+  gridColumnStart: number;
+};
 
 export type CalendarGridCell = {
   /** The actual date for this cell */

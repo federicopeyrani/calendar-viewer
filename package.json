@@ -9,6 +9,7 @@
     "build": "bun run build.ts"
   },
   "dependencies": {
+    "@doist/todoist-api-typescript": "^6.3.0",
     "bun-plugin-tailwind": "^0.1.2",
     "ical-expander": "^3.2.0",
     "ical.js": "^2.2.1",

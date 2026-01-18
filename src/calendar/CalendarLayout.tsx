@@ -13,6 +13,8 @@ interface CellProps extends PropsWithChildren {
   gridColumnStart?: number;
 }
 
+const HEADER_ROWS = 1;
+
 const CalendarLayout = ({
   children,
   columns,
@@ -25,9 +27,9 @@ const CalendarLayout = ({
 
   return (
     <div
-      className="snap-x snap-proximity overflow-x-auto h-full grid grid-flow-col gap-x-2"
+      className="relative snap-x snap-proximity overflow-x-auto h-full grid grid-flow-col"
       style={{
-        gridTemplateRows: condensedWeights,
+        gridTemplateRows: `repeat(${HEADER_ROWS}, auto) ${condensedWeights}`,
         gridTemplateColumns: `repeat(${columns}, minmax(max(calc(100vw/7),8rem),auto))`,
       }}
     >
@@ -35,6 +37,13 @@ const CalendarLayout = ({
     </div>
   );
 };
+
+CalendarLayout.DayHeader = ({ children }: PropsWithChildren) => (
+  <div className="snap-start flex flex-col items-center row-start-1 row-span-1 my-4">
+    <div className="absolute border-r border-stone-700 h-screen top-0 bottom-0 self-end translate-x-1/2" />
+    {children}
+  </div>
+);
 
 CalendarLayout.Cell = ({
   rowSpan = 1,
@@ -44,12 +53,12 @@ CalendarLayout.Cell = ({
   children,
 }: CellProps) => (
   <div
-    className="snap-start text-black my-1 shadow-sm bg-white p-2 rounded-xl min-h-fit"
+    className="flex items-stretch justify-stretch py-1 pr-4"
     style={{
+      gridRowStart: gridRowStart ? gridRowStart + HEADER_ROWS : undefined,
       gridRowEnd: `span ${rowSpan}`,
-      ...(gridRowStart && { gridRowStart }),
+      gridColumnStart,
       gridColumnEnd: `span ${columnSpan}`,
-      ...(gridColumnStart && { gridColumnStart }),
     }}
   >
     {children}
