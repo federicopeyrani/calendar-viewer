@@ -2,6 +2,7 @@ import { CalendarLayout } from "@/calendar/CalendarLayout.tsx";
 import type { CalendarLayoutAdapter } from "@/calendar/CalendarLayoutAdapter.ts";
 import { CalendarEntry } from "@/calendar/CalendarEntry.tsx";
 import { CalendarDayHeader } from "@/calendar/CalendarDayHeader.tsx";
+import { CurrentTimeLine } from "@/calendar/CurrentTimeLine.tsx";
 
 export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
   const columns = adapter.getTotalDays();
@@ -30,6 +31,8 @@ export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
             ))}
           </CalendarLayout.Cell>
         ))}
+
+        <CurrentTimeLine adapter={adapter} />
       </CalendarLayout>
     </div>
   );

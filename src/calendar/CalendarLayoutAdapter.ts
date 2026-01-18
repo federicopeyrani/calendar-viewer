@@ -259,4 +259,34 @@ export class CalendarLayoutAdapter {
 
     return Math.max(daysDifference, 7);
   }
+
+  /**
+   * Get the layout object for positioning an element at a specific date and time.
+   * @param date The date and time to position the element at
+   * @returns Layout object with grid positioning, or null if date is outside range
+   */
+  getLayoutForDateTime(date: Date): {
+    gridRowStart: number;
+    rowSpan: number;
+    gridColumnStart: number;
+    columnSpan: number;
+  } | null {
+    const dateStr = CalendarLayoutAdapter.formatDateString(date);
+    const gridColumnStart = this.getDaysDifference(this.firstDate, date) + 1;
+
+    // Check if date is within range
+    if (gridColumnStart < 1 || gridColumnStart > this.getTotalDays()) {
+      return null;
+    }
+
+    const time = this.extractTime(date);
+    const gridRowStart = timeToGridRow(time);
+
+    return {
+      gridRowStart,
+      rowSpan: 1,
+      gridColumnStart,
+      columnSpan: 1,
+    };
+  }
 }
