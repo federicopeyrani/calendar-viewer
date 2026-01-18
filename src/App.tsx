@@ -21,7 +21,7 @@ export const App = () => {
   useEffect(() => {
     (async () => {
       const startDate = new Date();
-      startDate.setDate(startDate.getDate() - 2);
+      startDate.setDate(startDate.getDate() - 1);
       startDate.setHours(0, 0, 0, 0);
 
       const endDate = new Date(startDate);

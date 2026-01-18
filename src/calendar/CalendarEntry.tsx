@@ -6,7 +6,7 @@ export const CalendarEntry = ({ entry }: { entry: Entry }) => {
   switch (true) {
     case entry instanceof CalendarEvent && entry.isAllDayEvent():
       return (
-        <div className="bg-linear-to-b from-indigo-200 via-40% via-indigo-200/20 to-indigo-200/0 text-indigo-950 w-full p-2 rounded-t-xl min-h-fit">
+        <div className="bg-linear-to-b from-stone-600 via-40% via-stone-600/20 to-stone-600/0 text-stone-100 w-full p-2 rounded-t-xl min-h-fit">
           <h3 className="text-sm font-medium mb-1">{entry.title}</h3>
           <EntryTime entry={entry} />
         </div>
@@ -14,7 +14,7 @@ export const CalendarEntry = ({ entry }: { entry: Entry }) => {
 
     case entry instanceof CalendarEvent:
       return (
-        <div className="bg-indigo-200  text-indigo-950 w-full p-2 rounded-xl min-h-fit">
+        <div className="bg-indigo-200  text-indigo-950 w-full p-2 rounded-xl min-h-fit mr-4 my-0.5">
           <h3 className="text-sm font-medium mb-1">{entry.title}</h3>
           <EntryTime entry={entry} />
         </div>
@@ -22,7 +22,7 @@ export const CalendarEntry = ({ entry }: { entry: Entry }) => {
 
     case entry instanceof Task:
       return (
-        <div className="bg-red-200 text-red-950 w-full p-2 rounded-xl min-h-fit">
+        <div className="bg-red-200 text-red-950 w-full p-2 rounded-xl min-h-fit mr-4 my-0.5">
           <h3 className="text-sm font-medium mb-1">
             <input
               className="row-start-1 mr-2"

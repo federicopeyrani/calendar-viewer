@@ -1,6 +1,7 @@
 import { CalendarLayout } from "@/calendar/CalendarLayout.tsx";
 import type { CalendarLayoutAdapter } from "@/calendar/CalendarLayoutAdapter.ts";
 import { CalendarEntry } from "@/calendar/CalendarEntry.tsx";
+import { CalendarDayHeader } from "@/calendar/CalendarDayHeader.tsx";
 
 export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
   const columns = adapter.getTotalDays();
@@ -12,16 +13,7 @@ export const Calendar = ({ adapter }: { adapter: CalendarLayoutAdapter }) => {
       <CalendarLayout columns={columns} weights={adapter.getWeights()}>
         {headerCells.map((headerCell) => (
           <CalendarLayout.DayHeader key={headerCell.date.toISOString()}>
-            <h2 className="text-xl font-bold text-stone-100">
-              {headerCell.date.toLocaleDateString(undefined, {
-                day: "numeric",
-              })}
-            </h2>
-            <h3 className="text-xs uppercase font-medium text-stone-400">
-              {headerCell.date.toLocaleDateString(undefined, {
-                weekday: "short",
-              })}
-            </h3>
+            <CalendarDayHeader date={headerCell.date} />
           </CalendarLayout.DayHeader>
         ))}
 

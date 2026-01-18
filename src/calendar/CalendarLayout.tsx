@@ -39,8 +39,8 @@ const CalendarLayout = ({
 };
 
 CalendarLayout.DayHeader = ({ children }: PropsWithChildren) => (
-  <div className="snap-start flex flex-col items-center row-start-1 row-span-1 my-4">
-    <div className="absolute border-r border-stone-700 h-screen top-0 bottom-0 self-end translate-x-1/2" />
+  <div className="snap-start row-start-1 row-span-1">
+    <div className="w-px bg-linear-0 from-transparent via-stone-700 to-transparent absolute h-screen top-0 bottom-0 -translate-x-1/2" />
     {children}
   </div>
 );
@@ -53,7 +53,7 @@ CalendarLayout.Cell = ({
   children,
 }: CellProps) => (
   <div
-    className="flex items-stretch justify-stretch py-1 pr-4"
+    className="flex items-stretch justify-stretch"
     style={{
       gridRowStart: gridRowStart ? gridRowStart + HEADER_ROWS : undefined,
       gridRowEnd: `span ${rowSpan}`,
